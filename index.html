@@ -498,16 +498,23 @@
       <div class="cs-grid mt">
         <div class="cs" data-unit="cop"><div class="cs-top"><label for="c-prov">Precio del proveedor</label><span class="cs-val">$ <input id="c-prov" type="text" inputmode="numeric" value="17000"></span></div><input type="range" min="0" max="200000" step="100" aria-label="Precio del proveedor"></div>
         <div class="cs" data-unit="cop"><div class="cs-top"><label for="c-flete">Flete</label><span class="cs-val">$ <input id="c-flete" type="text" inputmode="numeric" value="20000"></span></div><input type="range" min="0" max="40000" step="100" aria-label="Flete"></div>
-        <div class="cs" data-unit="pct"><div class="cs-top"><label for="c-dev">% devoluciones</label><span class="cs-val"><input id="c-dev" type="text" inputmode="numeric" value="25"> %</span></div><input type="range" min="0" max="60" step="1" aria-label="% devoluciones"></div>
-        <div class="cs" data-unit="pct"><div class="cs-top"><label for="c-canc">% cancelaciones</label><span class="cs-val"><input id="c-canc" type="text" inputmode="numeric" value="25"> %</span></div><input type="range" min="0" max="60" step="1" aria-label="% cancelaciones"></div>
-        <div class="cs" data-unit="cop"><div class="cs-top"><label for="c-cpa-esp">CPA que espero pagar</label><span class="cs-val">$ <input id="c-cpa-esp" type="text" inputmode="numeric" value="15000"></span></div><input type="range" min="0" max="60000" step="500" aria-label="CPA que espero pagar"></div>
-        <div class="cs" data-unit="pct"><div class="cs-top"><label for="c-margen-q">Margen que quiero</label><span class="cs-val"><input id="c-margen-q" type="text" inputmode="numeric" value="13"> %</span></div><input type="range" min="0" max="50" step="1" aria-label="Margen que quiero"></div>
+        <div class="cs" data-unit="pct"><div class="cs-top"><span class="cs-lab"><label for="c-dev">% devoluciones</label><span class="cs-sug" data-sug="c-dev"></span></span><span class="cs-val"><input id="c-dev" type="text" inputmode="numeric" value="25"> %</span></div><input type="range" min="0" max="60" step="1" aria-label="% devoluciones"></div>
+        <div class="cs" data-unit="pct"><div class="cs-top"><span class="cs-lab"><label for="c-canc">% cancelaciones</label><span class="cs-sug" data-sug="c-canc"></span></span><span class="cs-val"><input id="c-canc" type="text" inputmode="numeric" value="25"> %</span></div><input type="range" min="0" max="60" step="1" aria-label="% cancelaciones"></div>
+        <div class="cs" data-unit="cop"><div class="cs-top"><span class="cs-lab"><label for="c-cpa-esp">CPA que espero pagar</label><span class="cs-sug" data-sug="c-cpa-esp"></span></span><span class="cs-val">$ <input id="c-cpa-esp" type="text" inputmode="numeric" value="15000"></span></div><input type="range" min="0" max="60000" step="500" aria-label="CPA que espero pagar"></div>
+        <div class="cs" data-unit="pct"><div class="cs-top"><span class="cs-lab"><label for="c-margen-q">Margen que quiero</label><span class="cs-sug" data-sug="c-margen-q"></span></span><span class="cs-val"><input id="c-margen-q" type="text" inputmode="numeric" value="13"> %</span></div><input type="range" min="0" max="50" step="1" aria-label="Margen que quiero"></div>
       </div>
-      <button class="btn ghost sm mt" type="button" id="c-reset" title="Flete de ejemplo $20.000 (NovaSociety no sugiere flete), devoluciones 25%, cancelaciones 25%, CPA $15.000 y margen 13%">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <button class="btn ghost sm mt cs-reset" type="button" id="c-reset" title="Flete de ejemplo $20.000 (NovaSociety no sugiere flete), devoluciones 25%, cancelaciones 25%, CPA $15.000 y margen 13%">
+        <span class="ic ic-solo" data-ic="refresh" data-ic-size="15"></span>
         Restablecer valores
       </button>
-      <p class="cs-foot mt-s">NovaSociety recomienda costear con <b>25% de devoluciones y 25% de cancelaciones</b> (50% de entrega) hasta tener mi número propio: si mis números son mejores gano más, al revés me quiebro. Sin costeo usa los genéricos: <b>escala por debajo de 12.000, tope 15.000 y apaga por encima de 20.000</b>; al aplicar mi costeo se reemplazan por los míos. El flete de <b>$20.000 es de ejemplo</b>: NovaSociety no sugiere uno, así que pongo el de mi producto.</p>
+      <details class="cs-info mt-s" id="c-info">
+        <summary><span class="ic ic-solo" data-ic="bulb" data-ic-size="15"></span>De dónde salen estos valores<span class="cs-info-more" aria-hidden="true"></span></summary>
+        <div class="cs-info-grid">
+          <div class="cs-info-c"><b>Costear con 50% de entrega</b><p>Uso <span data-sg="dev"></span>% de devoluciones y <span data-sg="canc"></span>% de cancelaciones hasta tener mi número propio. Si mis números son mejores gano más; al revés, me quiebro.</p></div>
+          <div class="cs-info-c"><b>Sin costeo uso los genéricos</b><div class="cs-info-z"><span class="g">Escala &lt; <span data-sg="escala"></span></span><span class="y">Tope <span data-sg="tope"></span></span><span class="r">Apaga &gt; <span data-sg="apaga"></span></span></div><p>Al aplicar mi costeo se reemplazan por los míos.</p></div>
+          <div class="cs-info-c"><b>El flete es de ejemplo</b><p>NovaSociety no sugiere uno: <span data-sg="flete"></span> es solo un ejemplo y pongo el de mi producto.</p></div>
+        </div>
+      </details>
       <div class="row mt">
         <button class="btn" id="c-apply">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg>
@@ -521,10 +528,11 @@
     <div class="card">
       <h2>¿A cuánto lo vendo?</h2>
       <div class="cres mt">
-        <div class="cres-c cres-main"><div class="l">Véndelo a</div><div class="v" id="c-r1">—</div><div class="s" id="c-r1-s"></div>
-          <button class="btn sm cres-go" type="button" id="c-to-cand">Poner este precio en mi candidato
+        <div class="cres-c cres-main"><div class="cres-lead"><div class="l">Véndelo a</div><div class="v" id="c-r1">—</div><div class="s" id="c-r1-s"></div>
+          <button class="btn sm cres-go" type="button" id="c-to-cand"><span id="c-to-cand-t">Poner este precio en mi candidato</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button></div>
+          <div class="cres-own"><label class="l" for="c-mi-precio">Mi precio</label><span class="cres-own-in"><b aria-hidden="true">$</b><input id="c-mi-precio" type="text" inputmode="numeric" placeholder="Escríbelo" autocomplete="off"></span><div class="s" id="c-mi-precio-s" aria-live="polite"></div></div></div>
         <div class="cres-c"><div class="l">CPA máximo</div><div class="v"><i class="cres-dot" id="c-r2-dot"></i><span id="c-r2">—</span></div><div class="s" id="c-r2-s"></div></div>
         <div class="cres-c"><div class="l">Me queda por pedido</div><div class="v" id="c-r3">—</div><div class="s" id="c-r3-s"></div></div>
       </div>

@@ -21,6 +21,22 @@ caso('Costeo: proveedor 30.000 da precio $99.900 y tope $21.617', () => {
   assert.strictEqual(Math.round(core.unitCost({ price: 30000, sellPrice: precio }).cpaMax), 21617);
 });
 
+caso('Costeo: mi precio (números del Lab con proveedor 17.000 y flete 20.000)', () => {
+  // Validado con `costear` del Laboratorio (guardar: false), defectos 25 % / 25 % / CPA 15.000 / 13 %.
+  const p = { price: 17000, flete: 20000 };
+  assert.strictEqual(core.priceFor(p, 13), 84900);
+  const a = core.unitCost({ ...p, sellPrice: 95000 });
+  assert.strictEqual(Math.round(a.utilidad), 21333);
+  assert.strictEqual(Math.round(a.cpaMax), 25667);
+  assert.ok(Math.abs(a.margen - 0.2246) < 0.0001, 'margen real con 95.000 ≈ 22,46 %');
+  assert.strictEqual(Math.round(a.margen * 100), 22);
+  assert.strictEqual(core.priceFor(p, 22), 94900, 'sugerido con el margen acomodado');
+  const b = core.unitCost({ ...p, sellPrice: 60000 });
+  assert.strictEqual(Math.round(b.utilidad), -13667);
+  assert.strictEqual(Math.round(b.cpaMax), 8167);
+  assert.strictEqual(Math.round(b.margen * 100), -23);
+});
+
 caso('Guardado rápido: quickCheck, quickAdd y quickPrice', () => {
   assert.deepStrictEqual(core.quickCheck([], { name: '', dropi: '1' }), { ok: false, msg: 'Falta el nombre del producto.' });
   assert.deepStrictEqual(core.quickCheck([], { name: 'a', dropi: ' ' }), { ok: false, msg: 'Falta el ID Dropi.' });
