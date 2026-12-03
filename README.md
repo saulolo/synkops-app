@@ -305,7 +305,7 @@ En esta pestaña hay un **botón flotante verde** (esquina de abajo a la derecha
 
 Las pestañas Inicio, Costeo, Métricas, Escalera y Creativos siguen el método de Juan Herrera:
 
-- **Costeo:** el precio sale del margen que quiero, redondeado a x4.900 / x9.900 (igual que el MCP de NovaSociety). Calcula el CPA máximo, la zona de escala y la zona de apagar. Con **Poner este precio en mi candidato** el precio vuelve a Buscar producto.
+- **Costeo:** el precio sale del margen que quiero, redondeado a x4.900 / x9.900 (igual que el MCP de NovaSociety). Calcula el CPA máximo, la zona de escala y la zona de apagar. Con **Poner este precio en mi candidato** el precio vuelve a Buscar producto. Si ya sé a cuánto quiero vender, escribo **Mi precio**: la app calcula con ese precio (CPA máximo, lo que me queda, dona y pasos), la barra de margen se acomoda al margen real y «Véndelo a» sigue dando el sugerido; si pierdo plata avisa en rojo. Cada campo con valor de NovaSociety (devoluciones, cancelaciones, CPA y margen) muestra «Sugerido …» y el resto de la explicación está en un componente contraído.
 - **Lectura de métricas:** arriba, una ruta (resalta la sección en la que estoy) para saltar a cada sección (Métricas duras, Métricas base, Métricas blandas, La cadena que decide todo) y un botón **Testeo →**.
 - **Métricas duras:** un diagrama animado "Las 5 métricas más importantes" (TikTok · ¿Cómo se logra? · Meta) con CTR, CPC, CPM, CPPI y CPA. Es una guía de orientación con números fijos, no usa mis datos.
   - Paso el mouse por un **número** y veo su límite máximo permitido en esa plataforma (y el rango ideal); por **¿Cómo se logra?**, una tabla con el diagnóstico si falla y la palanca de solución.

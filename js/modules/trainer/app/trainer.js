@@ -9,7 +9,8 @@
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 var fmt = function(n){ return (typeof n === "number" && isFinite(n)) ? Math.round(n).toLocaleString("es-CO") : "—"; };
-var money = function(n){ return (typeof n === "number" && isFinite(n)) ? "$" + fmt(n) : "—"; };
+// Los negativos van con el signo antes del peso («−$13.667», signo menos tipográfico), no «$-13.667».
+var money = function(n){ return (typeof n === "number" && isFinite(n)) ? (Math.round(n) < 0 ? "−$" + fmt(-n) : "$" + fmt(n)) : "—"; };
 // Ícono del set propio (SPEC 24) como HTML, para los marcadores al inicio de las notas (toma el color de la nota).
 var ic = function(name){ return '<span class="ic" aria-hidden="true">' + PYL.ui.icons.svg(name, 14) + '</span>'; };
 var val = function(id){ var el = document.getElementById(id); var v = parseFloat(el ? el.value : ""); return isNaN(v) ? 0 : v; };
@@ -162,22 +163,30 @@ function csSync(box, fromRange){
   }
   r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min) * 100) + "%");
 }
+// SPEC 29: mover la barra "Margen que quiero" o escribir su número vuelve a mandar al sugerido y vacía "Mi precio".
+// Solo lo hace la acción del usuario: el ajuste que hace costeo() asigna el valor sin disparar eventos.
+function clearOwnPrice(){ $("#c-mi-precio").value = ""; }
 $$("#v-costeo .cs").forEach(function(box){
   var r = box.querySelector("input[type=range]"), t = box.querySelector(".cs-val input");
+  var isMargin = t.id === "c-margen-q";
   csSync(box, false); t.value = fmt(cnum(t.id));
-  r.addEventListener("input", function(){ csSync(box, true); costeo(); });
-  t.addEventListener("input", function(){ csSync(box, false); });
+  r.addEventListener("input", function(){ if(isMargin){ clearOwnPrice(); } csSync(box, true); costeo(); });
+  t.addEventListener("input", function(){ if(isMargin){ clearOwnPrice(); } csSync(box, false); });
   t.addEventListener("change", function(){ t.value = fmt(cnum(t.id)); });
 });
 
 // ¿A cuánto lo vendo? (columna derecha): el precio sale del margen que quiero con modules/search/core/search.js#priceFor
 // (mismo cálculo y redondeo de NovaSociety), más el CPA máximo (con la zona de mi CPA) y lo que me queda por pedido entregado.
+// SPEC 29: "Mi precio" (#c-mi-precio). Vacío, 0 o no numérico = sin precio propio: manda el sugerido de siempre.
+// Con precio propio, todos los resultados salen de ese precio y "Véndelo a" sigue mostrando el sugerido.
+function ownPrice(){ var v = cnum("c-mi-precio"); return v > 0 ? v : null; }
 var lastPrice = null;
 function costSide(o){
   lastPrice = o ? o.P : null;
   $("#c-to-cand").disabled = !o;
-  $("#c-r1").textContent = o ? money(o.P) : "—";
-  $("#c-r1-s").textContent = o ? "para ganar el " + fmt(o.mar) + "% por pedido" : "";
+  $("#c-to-cand-t").textContent = o && o.own ? "Poner mi precio en mi candidato" : "Poner este precio en mi candidato";
+  $("#c-r1").textContent = o ? money(o.sug) : "—";
+  $("#c-r1-s").textContent = !o ? "" : o.own ? "sugerido para ganar el " + fmt(o.mar) + "% · los números usan mi precio" : "";
   var ok = o && o.tope > 0, z = !ok ? "" : o.cpa < o.esc ? "g" : o.cpa <= o.tope ? "y" : "r";
   var zt = { g: "en zona de escala", y: "dentro del tope", r: "por encima del tope" };
   $("#c-r2").textContent = ok ? money(o.tope) : "—";
@@ -188,6 +197,17 @@ function costSide(o){
   $("#c-r3-s").textContent = o ? Math.round(o.e * 100) + " de cada 100 pedidos pagan · margen real " + (o.P > 0 ? Math.round(o.ganEnt / o.P * 100) : 0) + "%" : "";
 }
 
+// Línea bajo "Mi precio": margen real y lo que pierdo por pedido entregado, en rojo, solo si es negativo.
+function costOwnLine(u, own){
+  var n = $("#c-mi-precio-s");
+  // Solo avisa cuando pierdo (valor negativo): con ganancia la cifra ya está en "Me queda por pedido".
+  if(!own || !u || !u.venta || u.utilidad >= 0){ n.textContent = ""; n.className = "s"; return; }
+  var m = Math.round(u.margen * 100), lv = PYL.core.search.marginLevel(u.margen);
+  n.className = "s " + (lv ? lv.tone : "");
+  n.textContent = "margen real " + (m < 0 ? "−" + (-m) : m) + " % · " +
+    (u.utilidad < 0 ? "pierdo " + money(-u.utilidad) : "me quedan " + money(u.utilidad)) + " por pedido entregado";
+}
+
 var lastCost = null;
 function costeo(){
   var C = cnum("c-prov"), F = cnum("c-flete"), cpa = cnum("c-cpa-esp");
@@ -196,13 +216,22 @@ function costeo(){
   var kp = $("#c-kpis"), zone = $("#c-zone"), msg = $("#c-msg");
   resetState();
   if(e <= 0){
-    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null);
+    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null); costOwnLine(null, false);
     msg.innerHTML = '<div class="note nr">Devoluciones y cancelaciones juntas tienen que sumar menos de 100%.</div>';
     lastCost = null; return;
   }
-  var P = PYL.core.search.priceFor({ price: C, flete: F, cpa: cpa, devRate: dev, cancelRate: canc }, mar);
-  if(P == null){
-    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null);
+  // Con "Mi precio" escrito, la barra de margen se acomoda al margen real que deja (redondeado; en pérdida queda en 0)
+  // ANTES de calcular el sugerido, para que el sugerido use ese margen.
+  var own = ownPrice();
+  if(own != null){
+    var uo = PYL.core.search.unitCost({ price: C, sellPrice: own, flete: F, cpa: cpa, devRate: dev, cancelRate: canc });
+    mar = Math.round(Math.max(0, uo.margen * 100));
+    var mt = $("#c-margen-q"); mt.value = fmt(mar); csSync(mt.closest(".cs"), false);
+  }
+  var sug = PYL.core.search.priceFor({ price: C, flete: F, cpa: cpa, devRate: dev, cancelRate: canc }, mar);
+  var P = own != null ? own : sug;
+  if(sug == null){
+    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null); costOwnLine(null, false);
     msg.innerHTML = '<div class="note nr">El margen que quiero tiene que ser menor que 100%.</div>';
     lastCost = null; return;
   }
@@ -211,7 +240,7 @@ function costeo(){
   var esc = tope * 0.8, apa = tope * 4 / 3;
   var gan = tope - cpa, ganEnt = gan / e;
   lastCost = { name: $("#c-name").value.trim() || "Mi producto", tope: tope, escala: esc, apaga: apa };
-  costSide({ P: P, mar: mar, tope: tope, esc: esc, cpa: cpa, ganEnt: ganEnt, e: e });
+  costSide({ P: P, sug: sug, own: own != null, mar: mar, tope: tope, esc: esc, cpa: cpa, ganEnt: ganEnt, e: e });
 
   if(!kp.children.length){
     kp.innerHTML =
@@ -241,6 +270,7 @@ function costeo(){
   }
 
   var u = PYL.core.search.unitCost({ price: C, sellPrice: P, flete: F, cpa: cpa, devRate: dev, cancelRate: canc });
+  costOwnLine(u, own != null);
   costPie(u);
   costSteps({ u: u, F: F, cpa: cpa, dev: dev, canc: canc, mar: mar, tope: tope, esc: esc, apa: apa });
 }
@@ -306,7 +336,8 @@ function costPie(u){
   $("#c-pie-v").textContent = money(u.utilidad);
   $("#c-pie-s").textContent = "de " + money(u.venta);
 }
-["c-name","c-prov","c-flete","c-cpa-esp","c-dev","c-canc","c-margen-q"].forEach(function(id){ $("#" + id).addEventListener("input", costeo); });
+["c-name","c-prov","c-flete","c-cpa-esp","c-dev","c-canc","c-margen-q","c-mi-precio"].forEach(function(id){ $("#" + id).addEventListener("input", costeo); });
+$("#c-mi-precio").addEventListener("change", function(){ var v = ownPrice(); this.value = v == null ? "" : fmt(v); });
 // Valores de "Restablecer": devoluciones, cancelaciones, CPA y margen son los que NovaSociety usa si no se dice otro;
 // el flete no tiene sugerido en NovaSociety (es obligatorio): 20.000 es de ejemplo (el de las Gotas Focus del prototipo,
 // COST_DEFAULTS) y la página lo dice así. El proveedor no se toca.
@@ -314,10 +345,26 @@ function costDefaults(){
   var D = PYL.core.search.COST_DEFAULTS;
   return { "c-flete": D.flete, "c-dev": D.devRate, "c-canc": D.cancelRate, "c-cpa-esp": D.cpa, "c-margen-q": D.margin };
 }
-// El botón solo se activa cuando muevo alguna de esas barras.
+// SPEC 29: el valor sugerido por NovaSociety se ve en cada campo que lo tiene ("Sugerido 25 %", en verde si ya es el que tengo)
+// y en el componente contraído "De dónde salen estos valores". Todos los números salen de COST_DEFAULTS y GENERIC (sin repetirlos en el HTML).
+function paintSugs(){
+  var D = costDefaults();
+  $$("#v-costeo [data-sug]").forEach(function(n){
+    var id = n.dataset.sug, pct = $("#" + id).closest(".cs").dataset.unit === "pct";
+    n.textContent = "Sugerido " + (pct ? fmt(D[id]) + " %" : money(D[id]));
+    n.classList.toggle("on", cnum(id) === D[id]);
+  });
+}
+(function(){
+  var D = PYL.core.search.COST_DEFAULTS;
+  var v = { dev: fmt(D.devRate), canc: fmt(D.cancelRate), flete: money(D.flete), escala: money(GENERIC.escala), tope: money(GENERIC.tope), apaga: money(GENERIC.apaga) };
+  $$("#c-info [data-sg]").forEach(function(n){ n.textContent = v[n.dataset.sg]; });
+})();
+// El botón solo se activa cuando muevo alguna de esas barras o escribo "Mi precio".
 function resetState(){
   var D = costDefaults();
-  $("#c-reset").disabled = Object.keys(D).every(function(id){ return cnum(id) === D[id]; });
+  paintSugs();
+  $("#c-reset").disabled = ownPrice() == null && Object.keys(D).every(function(id){ return cnum(id) === D[id]; });
 }
 // Devuelve el "Véndelo a" a Buscar producto (js/modules/search/app/search.js escucha el evento y llena Precio de venta).
 $("#c-to-cand").addEventListener("click", function(){
@@ -325,6 +372,7 @@ $("#c-to-cand").addEventListener("click", function(){
 });
 $("#c-reset").addEventListener("click", function(){
   var D = costDefaults();
+  clearOwnPrice();
   Object.keys(D).forEach(function(id){ var t = $("#" + id); t.value = fmt(D[id]); csSync(t.closest(".cs"), false); });
   costeo(); toast("Volví a los valores que sugiere NovaSociety");
 });

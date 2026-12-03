@@ -298,6 +298,82 @@ JSDOM.fromFile(path.join(__dirname, '..', 'index.html'), {
   // 6. Hard Metrics (SPEC 03): diagrama de 5 filas, ficha por métrica, CPA del producto activo, cadena y nada de la tabla vieja.
   //    En jsdom no hay layout: las flechas no se miden (drawArrows devuelve false) y aquí solo se revisan nodos y textos.
   const text = (sel) => (document.querySelector(sel) || {}).textContent || '';
+
+  // 5b. SPEC 29: Costeo con «Mi precio». Proveedor 17.000 y flete 20.000 (números del Lab); sin tocar localStorage.
+  {
+    const val = (id, v, tipo = 'input') => { const n = document.getElementById(id); n.value = v; n.dispatchEvent(new window.Event(tipo, { bubbles: true })); return n; };
+    const mi = document.getElementById('c-mi-precio'), mar = document.getElementById('c-margen-q');
+    val('c-prov', '17.000'); val('c-flete', '20.000');
+    assert.strictEqual(mi.value, '', 'Mi precio nace vacío');
+    // Valor sugerido de NovaSociety visible en cada campo que lo tiene, y el texto largo en un componente contraído.
+    assert.deepStrictEqual([...document.querySelectorAll('#v-costeo [data-sug]')].map((n) => n.dataset.sug + '=' + n.textContent),
+      ['c-dev=Sugerido 25 %', 'c-canc=Sugerido 25 %', 'c-cpa-esp=Sugerido $15.000', 'c-margen-q=Sugerido 13 %'], 'Chips de sugerido');
+    assert.ok(document.querySelector('[data-sug="c-dev"]').classList.contains('on') && !document.querySelector('[data-sug="c-prov"]'), 'Verde si ya es el sugerido; el proveedor no tiene');
+    val('c-dev', '30');
+    assert.ok(!document.querySelector('[data-sug="c-dev"]').classList.contains('on'), 'Deja de ser verde si lo cambio'); val('c-dev', '25');
+    const info = document.getElementById('c-info');
+    assert.ok(info && info.tagName === 'DETAILS' && !info.open, 'El componente informativo nace contraído');
+    assert.ok(info.textContent.includes('$12.000') && info.textContent.includes('$15.000') && info.textContent.includes('$20.000') && info.textContent.includes('$20.000 es solo') || /flete es de ejemplo/i.test(info.textContent), 'Trae los genéricos y el flete de ejemplo');
+    assert.ok(!document.querySelector('.cs-foot'), 'El párrafo largo ya no está suelto');
+    assert.ok(text('#c-r1') === '$84.900' && text('#c-r1-s') === '', 'Sin precio propio todo sale como hoy: Véndelo a $84.900');
+    assert.strictEqual(text('#c-mi-precio-s'), '', 'Sin precio, la línea de abajo va vacía');
+    assert.strictEqual(text('#c-to-cand-t'), 'Poner este precio en mi candidato');
+    // 95.000: la barra de margen se acomoda y el sugerido sigue mandando en «Véndelo a».
+    val('c-mi-precio', '95000');
+    assert.strictEqual(mar.value, '22', 'La barra de margen sigue a mi precio');
+    assert.strictEqual(text('#c-r2'), '$25.667'); assert.strictEqual(text('#c-r3'), '$21.333');
+    assert.strictEqual(text('#c-mi-precio-s'), '', 'Con ganancia no hay línea verde: el neto ya está en «Me queda por pedido»');
+    assert.strictEqual(text('#c-r1'), '$94.900'); assert.strictEqual(text('#c-r1-s'), 'sugerido para ganar el 22% · los números usan mi precio');
+    assert.strictEqual(text('#c-to-cand-t'), 'Poner mi precio en mi candidato');
+    mi.dispatchEvent(new window.Event('change', { bubbles: true }));
+    assert.strictEqual(mi.value, '95.000', 'Al salir del campo queda con puntos de miles');
+    assert.ok(text('#c-pie-s').includes('95.000'), 'La dona usa mi precio');
+    assert.ok(text('#v-costeo [data-cx="precio"]').includes('95.000'), '«¿Cómo se calcula?» usa mi precio');
+    assert.ok(!document.getElementById('c-reset').disabled, 'Con solo mi precio escrito, Restablecer está habilitado');
+    // Mover otra barra recalcula sin vaciar mi precio.
+    const rFlete = document.querySelector('#c-flete').closest('.cs').querySelector('input[type=range]');
+    rFlete.value = '25000'; rFlete.dispatchEvent(new window.Event('input', { bubbles: true }));
+    assert.strictEqual(mi.value, '95.000', 'Mover el flete no vacía mi precio');
+    assert.notStrictEqual(text('#c-r3'), '$21.333', 'El neto se recalcula con el flete nuevo');
+    val('c-flete', '20.000');
+    assert.strictEqual(text('#c-r3'), '$21.333');
+    // Aplicar a toda la app con mi precio: los topes del Lab. Luego se vuelve al genérico.
+    document.getElementById('c-apply').click();
+    assert.strictEqual(Math.round(PYL.app.trainer.product().tope), 25667, 'Tope del producto activo con 95.000');
+    assert.deepStrictEqual([PYL.app.trainer.product().escala, PYL.app.trainer.product().apaga].map(Math.round), [20533, 34222]);
+    document.getElementById('c-generic').click();
+    // Pérdida: la barra baja a 0 y el aviso sale en rojo.
+    val('c-mi-precio', '60000');
+    assert.strictEqual(mar.value, '0', 'Con pérdida la barra queda en 0');
+    assert.strictEqual(text('#c-r2'), '$8.167');
+    assert.ok(text('#c-r3') === '−$13.667' && document.getElementById('c-r3').style.color !== '', '«Me queda» en rojo con −$13.667');
+    assert.strictEqual(text('#c-mi-precio-s'), 'margen real \u221223 % \u00b7 pierdo $13.667 por pedido entregado');
+    assert.ok(document.getElementById('c-mi-precio-s').classList.contains('r'), 'Pérdida en rojo');
+    // Mover la barra de margen (o escribir su número) vacía mi precio y vuelve el sugerido.
+    const rMar = mar.closest('.cs').querySelector('input[type=range]');
+    rMar.value = '13'; rMar.dispatchEvent(new window.Event('input', { bubbles: true }));
+    assert.strictEqual(mi.value, '', 'La barra de margen vacía mi precio');
+    assert.strictEqual(text('#c-r1'), '$84.900'); assert.strictEqual(text('#c-to-cand-t'), 'Poner este precio en mi candidato');
+    val('c-mi-precio', '95000'); val('c-margen-q', '13');
+    assert.strictEqual(mi.value, '', 'Escribir el número del margen vacía mi precio');
+    // Restablecer vacía mi precio.
+    val('c-mi-precio', '95000');
+    document.getElementById('c-reset').click();
+    assert.strictEqual(mi.value, '', 'Restablecer vacía mi precio'); assert.strictEqual(mar.value, '13');
+    assert.ok(document.getElementById('c-reset').disabled, 'Sin cambios, Restablecer vuelve a deshabilitarse');
+    // Poner mi precio en mi candidato: manda el precio en uso.
+    const vistos = [];
+    const espia = (e) => vistos.push(e.detail.price);
+    document.addEventListener('costeo:precio', espia);
+    window.Element.prototype.scrollIntoView = function () {};
+    const antes = JSON.stringify(PYL.app.state.search.draft);
+    document.getElementById('c-to-cand').click(); val('c-mi-precio', '95000'); document.getElementById('c-to-cand').click();
+    document.removeEventListener('costeo:precio', espia);
+    assert.deepStrictEqual(vistos, [84900, 95000], 'El botón manda el sugerido y luego mi precio');
+    val('c-mi-precio', ''); document.getElementById('c-reset').click();
+    PYL.app.state.search.draft.sellPrice = JSON.parse(antes).sellPrice;
+    tab('costeo').click();
+  }
   tab('metricas').click();
   const hmRows = [...document.querySelectorAll('#hm-map .hm-row')].map((r) => r.dataset.k);
   assert.deepStrictEqual(hmRows, ['ctr', 'cpc', 'cpm', 'cppi', 'cpa'], 'El diagrama debe tener las 5 métricas en orden');
