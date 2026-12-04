@@ -4296,6 +4296,84 @@ JSDOM.fromFile(path.join(__dirname, '..', 'index.html'), {
     const lista = [...hallados].map(([t, donde]) => donde + ': «' + t + '»');
     assert.deepStrictEqual(lista, [], 'Emojis fuera de las zonas permitidas:\n' + lista.join('\n'));
     W6.close();
+  }).then(async () => {
+    // SPEC 30: Costeo · «Cuánto me queda». Proveedor 17.000, flete 20.000, defectos (números del Lab). «Al mes» cuenta ~300 ms: se espera.
+    const esp = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const val = (id, v, tipo = 'input') => { const n = document.getElementById(id); n.value = v; n.dispatchEvent(new window.Event(tipo, { bubbles: true })); return n; };
+    const t = (id) => document.getElementById(id).textContent;
+    const root = document.getElementById('sm-root');
+    assert.ok(root && root.classList.contains('card'), 'Existe la tarjeta «Cuánto me queda»');
+    const grid = document.querySelector('#v-costeo .grid.g2'), kpiCard = document.getElementById('c-kpis').closest('.card');
+    assert.ok(grid.nextElementSibling === root && root.nextElementSibling === kpiCard, 'Va después de «Mis números» y antes de la tarjeta de KPI');
+    assert.ok(root.querySelector('.ic svg'), 'El título lleva ícono propio');
+    val('c-prov', '17.000'); val('c-flete', '20.000'); val('c-cpa-esp', '15.000'); val('c-dev', '25'); val('c-canc', '25'); val('c-mi-precio', '');
+    document.getElementById('c-reset').click();
+    val('c-prov', '17.000'); val('c-flete', '20.000');
+    // Valores iniciales: 20 ventas, mezcla 60/25/15.
+    assert.deepStrictEqual(['sm-ventas', 'sm-range', 'sm-mix-1', 'sm-mix-2', 'sm-mix-3'].map((id) => document.getElementById(id).value), ['20', '20', '60', '25', '15']);
+    await esp(450);
+    assert.deepStrictEqual([t('sm-month'), t('sm-day'), t('sm-sale')], ['$8.588.050', '$286.268', '$14.313'], 'Mezcla 60/25/15 con 20 ventas');
+    assert.ok(document.getElementById('sm-mix-err').hidden, 'Sin aviso con 100 %');
+    // Nota: ventas, % que paga, lo que deja cada entrega y el CPA.
+    const nota = t('sm-note');
+    assert.ok(nota.includes('De 20 ventas al día') && nota.includes('unas 10 (50 %)') && nota.includes('$28.627') && nota.includes('CPA de $15.000') && nota.includes('30 días'), 'Frase: ' + nota);
+    // Tabla del CPA: ordenada, sin repetidos, «hoy» resaltada y «máx» = #c-r2.
+    const filas = () => [...document.querySelectorAll('#sm-cpa tbody tr')];
+    const plata = (x) => Number(x.replace(/[^\d]/g, ''));
+    const cpas = filas().map((r) => plata(r.cells[0].textContent.replace(/(hoy|máx)$/, '')));
+    assert.deepStrictEqual(cpas, [...cpas].sort((a, b) => a - b), 'Filas de menor a mayor');
+    assert.strictEqual(new Set(cpas).size, cpas.length, 'Sin repetidos');
+    const hoy = filas().find((r) => r.classList.contains('sm-hoy')), max = filas().find((r) => r.cells[0].textContent.endsWith('máx'));
+    assert.ok(hoy && hoy.cells[0].textContent === '$15.000hoy' && hoy.cells[2].textContent === '$8.588.050', 'Fila «hoy» con el CPA de entrada y lo mismo que la tarjeta');
+    assert.strictEqual(max.cells[0].textContent, t('c-r2') + 'máx', 'La fila «máx» es el CPA máximo (#c-r2)');
+    const luz = filas().map((r) => r.querySelector('.ic-dot').dataset.tone);
+    assert.deepStrictEqual(luz, cpas.map((c) => (c <= 16494 ? 'g' : c <= plata(t('c-r2')) ? 'y' : 'r')), 'Verde hasta la escala, amarillo hasta el tope, rojo sobre él');
+    assert.ok(luz.includes('g') && luz.includes('y') && luz.includes('r'));
+    assert.ok(/^20 ventas al día/.test(t('sm-cpa-h')), 'El encabezado nombra las ventas');
+    // Solo a una unidad.
+    document.getElementById('sm-mix-one').click(); await esp(450);
+    assert.deepStrictEqual([t('sm-month'), t('sm-day'), t('sm-sale')], ['$3.370.000', '$112.333', '$5.617'], 'Solo a una unidad');
+    assert.deepStrictEqual(['sm-mix-1', 'sm-mix-2', 'sm-mix-3'].map((id) => document.getElementById(id).value), ['100', '0', '0']);
+    // Mezcla que no suma 100: aviso y «—».
+    val('sm-mix-1', '50'); val('sm-mix-2', '30'); val('sm-mix-3', '30');
+    assert.ok(!document.getElementById('sm-mix-err').hidden && /110/.test(t('sm-mix-err')), 'Avisa que suma 110');
+    assert.deepStrictEqual([t('sm-month'), t('sm-day'), t('sm-sale')], ['—', '—', '—'], 'Sin cálculo con mezcla inválida');
+    assert.strictEqual(filas().length, 0, 'Sin tabla con mezcla inválida');
+    val('sm-mix-1', '60'); val('sm-mix-2', '25'); val('sm-mix-3', '15'); await esp(450);
+    assert.strictEqual(t('sm-month'), '$8.588.050'); assert.ok(document.getElementById('sm-mix-err').hidden);
+    // Sincronía deslizador ↔ número, recorte a 150 y vacío = 0.
+    const rg = document.getElementById('sm-range'); rg.value = '30'; rg.dispatchEvent(new window.Event('input', { bubbles: true }));
+    assert.strictEqual(document.getElementById('sm-ventas').value, '30', 'El deslizador mueve el número');
+    val('sm-ventas', '10');
+    assert.strictEqual(rg.value, '10', 'El número mueve el deslizador');
+    val('sm-ventas', '999');
+    assert.strictEqual(document.getElementById('sm-ventas').value, '150', 'Sobre 150 se recorta'); assert.strictEqual(rg.value, '150');
+    val('sm-ventas', ''); await esp(450);
+    assert.strictEqual(t('sm-month'), '$0', 'Vacío vale 0'); assert.strictEqual(t('sm-sale'), '$14.313');
+    // Mover otra barra repinta sin tocar las ventas.
+    val('sm-ventas', '20'); await esp(450);
+    const rFl = document.querySelector('#c-flete').closest('.cs').querySelector('input[type=range]');
+    rFl.value = '25000'; rFl.dispatchEvent(new window.Event('input', { bubbles: true })); await esp(450);
+    assert.strictEqual(document.getElementById('sm-ventas').value, '20', 'Mover el flete no toca las ventas');
+    assert.notStrictEqual(t('sm-month'), '$8.588.050', 'El flete nuevo repinta la tarjeta');
+    assert.ok(t('sm-note').includes('CPA de $15.000'));
+    val('c-flete', '20.000'); await esp(450);
+    assert.strictEqual(t('sm-month'), '$8.588.050');
+    // Mi precio 60.000 (SPEC 29): todo en rojo con «−$».
+    val('c-mi-precio', '60000'); await esp(450);
+    assert.ok(t('sm-month').startsWith('−$') && t('sm-day').startsWith('−$') && t('sm-sale').startsWith('−$'), 'Con pérdida salen con −$');
+    assert.ok(['sm-month', 'sm-day', 'sm-sale'].every((id) => document.getElementById(id).classList.contains('neg')), 'En rojo');
+    assert.ok(filas().find((r) => r.classList.contains('sm-hoy')).cells[2].textContent.startsWith('−$'), 'La fila «hoy» también pierde');
+    // Con pérdida la barra de margen quedó en 0 (SPEC 29): Restablecer la devuelve al 13 % sugerido.
+    val('c-mi-precio', ''); document.getElementById('c-reset').click(); val('c-prov', '17.000'); val('c-flete', '20.000'); await esp(450);
+    assert.strictEqual(t('sm-month'), '$8.588.050', 'Sin mi precio vuelve el sugerido');
+    // prefers-reduced-motion: «Al mes» cambia al instante.
+    const mm = window.matchMedia; window.matchMedia = (q) => ({ matches: /reduce/.test(q), addEventListener() {}, removeEventListener() {} });
+    document.getElementById('sm-mix-one').click();
+    assert.strictEqual(t('sm-month'), '$3.370.000', 'Sin animación con movimiento reducido');
+    window.matchMedia = mm; document.getElementById('sm-mix-one').click(); val('sm-mix-1', '60'); val('sm-mix-2', '25'); val('sm-mix-3', '15'); await esp(450);
+    // Sin persistencia: ninguna clave nueva.
+    assert.ok(!JSON.stringify(Object.keys(window.localStorage || {})).includes('sm-'), 'Nada de #sm- en localStorage');
   }).then(() => new Promise((ok) => setTimeout(ok, 200))).then(() => {
     // SPEC 18: en la página principal también hay frase (lista local, sin fetch).
     assert.ok(!document.getElementById('home-quote').hidden, 'La frase se ve');

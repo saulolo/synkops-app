@@ -216,7 +216,7 @@ function costeo(){
   var kp = $("#c-kpis"), zone = $("#c-zone"), msg = $("#c-msg");
   resetState();
   if(e <= 0){
-    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null); costOwnLine(null, false);
+    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null); costOwnLine(null, false); costSim(null);
     msg.innerHTML = '<div class="note nr">Devoluciones y cancelaciones juntas tienen que sumar menos de 100%.</div>';
     lastCost = null; return;
   }
@@ -231,7 +231,7 @@ function costeo(){
   var sug = PYL.core.search.priceFor({ price: C, flete: F, cpa: cpa, devRate: dev, cancelRate: canc }, mar);
   var P = own != null ? own : sug;
   if(sug == null){
-    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null); costOwnLine(null, false);
+    kp.innerHTML = ""; zone.innerHTML = ""; costSide(null); costPie(null); costOwnLine(null, false); costSim(null);
     msg.innerHTML = '<div class="note nr">El margen que quiero tiene que ser menor que 100%.</div>';
     lastCost = null; return;
   }
@@ -272,8 +272,77 @@ function costeo(){
   var u = PYL.core.search.unitCost({ price: C, sellPrice: P, flete: F, cpa: cpa, devRate: dev, cancelRate: canc });
   costOwnLine(u, own != null);
   costPie(u);
+  costSim({ price: C, sellPrice: P, flete: F, cpa: cpa, devRate: dev, cancelRate: canc });
   costSteps({ u: u, F: F, cpa: cpa, dev: dev, canc: canc, mar: mar, tope: tope, esc: esc, apa: apa });
 }
+// ---------- Cuánto me queda (SPEC 30) ----------
+// Solo pinta: el cálculo está en core.search (simProfit, simMonth, simCpaRows). Sin guardado: al recargar, 20 ventas y 60/25/15.
+var SM_MAX = 150, lastSim = null;
+function smSales(){ var v = Math.floor(cnum("sm-ventas")); return Math.max(0, Math.min(SM_MAX, v)); }
+function smMix(){ return ["sm-mix-1", "sm-mix-2", "sm-mix-3"].map(function(id){ return Math.max(0, Math.round(cnum(id))); }); }
+function smSetVal(el, v, neg){ el.textContent = v; el.className = "v" + (v === "—" ? " nil" : neg ? " neg" : ""); }
+// Conteo de "Al mes" (≈300 ms): arranca del valor que se ve (_cur) y cancela el conteo anterior.
+// Con prefers-reduced-motion, o sin valor previo, cambia directo.
+function smCount(el, to){
+  if(el._raf){ cancelAnimationFrame(el._raf); el._raf = 0; }
+  var from = el._cur, quiet = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.className = "v" + (to < 0 ? " neg" : "");
+  if(quiet || typeof from !== "number" || from === to){ el._cur = to; el.textContent = money(to); return; }
+  var t0 = null;
+  function step(ts){
+    if(t0 === null){ t0 = ts; }
+    var p = Math.min(1, (ts - t0) / 300);
+    el._cur = p < 1 ? from + (to - from) * (1 - Math.pow(1 - p, 3)) : to;
+    el.textContent = money(el._cur);
+    el._raf = p < 1 ? requestAnimationFrame(step) : 0;
+  }
+  el._raf = requestAnimationFrame(step);
+}
+function costSim(o){
+  if(o){ lastSim = o; } else if(arguments.length){ lastSim = null; }
+  var S = PYL.core.search, n = smSales(), mix = smMix();
+  var month = $("#sm-month"), day = $("#sm-day"), sale = $("#sm-sale"), note = $("#sm-note"), err = $("#sm-mix-err");
+  var body = $("#sm-cpa tbody"), sum = mix[0] + mix[1] + mix[2];
+  $("#sm-range").value = n; $("#sm-range").style.setProperty("--p", (n / SM_MAX * 100) + "%");
+  $("#sm-cpa-h").textContent = n + " ventas al día, al mes";
+  $$(".sm-mix-c").forEach(function(c, i){ c.style.setProperty("--w", Math.min(100, mix[i]) + "%"); });
+  var bad = !!lastSim && sum !== 100;
+  err.hidden = !bad; err.textContent = bad ? "La mezcla suma " + sum + " %: tiene que sumar 100 %." : "";
+  var p = lastSim && !bad ? Object.assign({}, lastSim, { offers: PYL.core.landing.LANDING.offers, mix: mix, salesPerDay: n }) : null;
+  var sim = p && S.simProfit(p);
+  if(!sim){
+    smSetVal(month, "—"); smSetVal(day, "—"); smSetVal(sale, "—"); note.textContent = ""; body.innerHTML = "";
+    if(month._raf){ cancelAnimationFrame(month._raf); month._raf = 0; }
+    month._cur = undefined; return;
+  }
+  var m = S.simMonth(sim, n), rows = S.simCpaRows(p);
+  smCount(month, m.month); smSetVal(day, money(m.day), m.day < 0); smSetVal(sale, money(m.perSale), m.perSale < 0);
+  note.innerHTML = "De <b>" + n + "</b> ventas al día llegan y pagan unas <b>" + Math.round(m.paying) + "</b> (" + Math.round(sim.entEfec * 100) +
+    " %), y cada entrega deja <b>" + money(sim.perDelivered) + "</b> con tu mezcla de ofertas. Por venta es lo que deja cada entrega × " +
+    Math.round(sim.entEfec * 100) + " %. Ya va descontado el producto, el flete (también el de lo que vuelve) y la publicidad a tu CPA de <b>" +
+    money(p.cpa) + "</b>. Al mes son " + S.SIM_DAYS + " días.";
+  body.innerHTML = "";
+  (rows || []).forEach(function(r){
+    var tr = document.createElement("tr"), c1 = document.createElement("td"), c2 = document.createElement("td"), c3 = document.createElement("td");
+    if(r.tag === "hoy"){ tr.className = "sm-hoy"; }
+    c1.appendChild(PYL.ui.icons.dot(r.light)); c1.appendChild(document.createTextNode(money(r.cpa)));
+    if(r.tag){ var t = document.createElement("span"); t.className = "sm-tg"; t.textContent = r.tag === "max" ? "máx" : "hoy"; c1.appendChild(t); }
+    c2.textContent = money(r.perOrder); c3.textContent = money(r.month);
+    if(r.perOrder < 0){ c2.className = "neg"; } if(r.month < 0){ c3.className = "neg"; }
+    tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); body.appendChild(tr);
+  });
+}
+$("#sm-range").addEventListener("input", function(){ $("#sm-ventas").value = this.value; costSim(); });
+$("#sm-ventas").addEventListener("input", function(){
+  var v = Math.floor(cnum("sm-ventas")); if(v > SM_MAX){ this.value = SM_MAX; } costSim();
+});
+$("#sm-ventas").addEventListener("change", function(){ this.value = smSales(); costSim(); });
+["sm-mix-1", "sm-mix-2", "sm-mix-3"].forEach(function(id){
+  $("#" + id).addEventListener("input", function(){ costSim(); });
+  $("#" + id).addEventListener("change", function(){ this.value = Math.max(0, Math.round(cnum(id))); costSim(); });
+});
+$("#sm-mix-one").addEventListener("click", function(){ $("#sm-mix-1").value = 100; $("#sm-mix-2").value = 0; $("#sm-mix-3").value = 0; costSim(); });
+
 // "¿Cómo se calcula?": llena los pasos con los números del costeo en vivo (los mismos de core.search, validados con NovaSociety).
 function costSteps(o){
   var u = o.u, pct = function(x){ return Math.round(x * 100) + "%"; };

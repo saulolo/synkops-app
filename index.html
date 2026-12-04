@@ -558,6 +558,41 @@
     </div>
   </div>
 
+  <!-- Cuánto me queda (SPEC 30): la pinta trainer.js con core.search.simProfit/simMonth/simCpaRows. Sin guardado. -->
+  <div class="card mt" id="sm-root">
+    <div class="sm-head"><h2><span class="ic ic-solo" data-ic="coins" data-ic-size="18"></span>Cuánto me queda</h2><span class="sm-tag">al día y al mes</span></div>
+    <p class="muted sm-lead">Muevo las ventas al día y veo cuánto me deja, con los números de arriba y una mezcla de ofertas de 1, 2 y 3 unidades.</p>
+    <div class="sm-ctl">
+      <div class="sm-ventas">
+        <label class="sm-v-top" for="sm-ventas"><span class="sm-v-t">Ventas al día<small>pedidos que entran por día</small></span><span class="sm-num"><input id="sm-ventas" type="text" inputmode="numeric" value="20" autocomplete="off"><i>pedidos</i></span></label>
+        <input id="sm-range" class="sm-range" type="range" min="0" max="150" step="1" value="20" aria-label="Ventas al día">
+        <div class="sm-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>150</span></div>
+      </div>
+      <div class="sm-mix">
+        <div class="sm-mix-top"><span>Mezcla de ofertas <small>(% de pedidos)</small></span><button class="btn ghost sm" type="button" id="sm-mix-one">Solo a una unidad</button></div>
+        <div class="sm-mix-grid">
+          <label class="sm-mix-c" for="sm-mix-1"><span class="sm-mix-n">1 unidad</span><span class="sm-mix-in"><input id="sm-mix-1" type="text" inputmode="numeric" value="60" autocomplete="off"><i>%</i></span><span class="sm-mix-bar" aria-hidden="true"></span></label>
+          <label class="sm-mix-c" for="sm-mix-2"><span class="sm-mix-n">2 unidades<em class="sm-chip">−20 %</em></span><span class="sm-mix-in"><input id="sm-mix-2" type="text" inputmode="numeric" value="25" autocomplete="off"><i>%</i></span><span class="sm-mix-bar" aria-hidden="true"></span></label>
+          <label class="sm-mix-c" for="sm-mix-3"><span class="sm-mix-n">3 unidades<em class="sm-chip">−30 %</em></span><span class="sm-mix-in"><input id="sm-mix-3" type="text" inputmode="numeric" value="15" autocomplete="off"><i>%</i></span><span class="sm-mix-bar" aria-hidden="true"></span></label>
+        </div>
+        <div class="sm-err" id="sm-mix-err" role="alert" hidden></div>
+      </div>
+    </div>
+    <div class="sm-cards">
+      <div class="sm-card sm-main"><div class="l">Al mes</div><div class="v" id="sm-month">—</div></div>
+      <div class="sm-card"><div class="l">Al día</div><div class="v" id="sm-day">—</div></div>
+      <div class="sm-card"><div class="l">Por venta</div><div class="v" id="sm-sale">—</div></div>
+    </div>
+    <p class="sm-note" id="sm-note"></p>
+    <details class="sm-det" id="sm-det">
+      <summary><span class="sm-det-t"><b>Si el CPA se te sube</b><small>Cuánto me queda si la publicidad sale más cara</small></span></summary>
+      <div class="sm-cpa-wrap">
+        <table class="sm-cpa" id="sm-cpa"><thead><tr><th>CPA</th><th>Por pedido</th><th id="sm-cpa-h">Al mes</th></tr></thead><tbody></tbody></table>
+        <p class="muted sm-foot">La mezcla de ofertas es propia y editable: no sale del Laboratorio, así que los montos con mezcla no tienen por qué coincidir con los de allá. La fila «máx» es el tope a una unidad: con la mezcla de ofertas un pedido todavía puede dejar ganancia por encima de ese CPA. Al mes son 30 días.</p>
+      </div>
+    </details>
+  </div>
+
   <div class="card mt">
     <div class="kpis" id="c-kpis"></div>
     <div class="zwrap" id="c-zone"></div>

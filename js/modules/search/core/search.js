@@ -498,6 +498,57 @@
     return roundPrice(costParts(p).costoT / (1 - m));
   }
 
+  // ---------- Costeo · «Cuánto me queda» (SPEC 30) ----------
+  // Simulador al día y al mes con una mezcla de ofertas de 1/2/3 unidades (descuentos de LANDING.offers, los pasa quien llama).
+  // p = { price (proveedor), sellPrice (precio en uso), flete, cpa, devRate, cancelRate, offers: [{ qty, pct }], mix: [% por oferta] }.
+  // Por oferta: venta = qty × precio × (1 − pct/100); util = venta − qty × proveedor − flete costeado − CPA costeado
+  // (flete y CPA se pagan una vez por pedido, no por unidad). perOrder = lo que deja un pedido que entra (ya con efectividad).
+  const SIM_DAYS = 30;
+  function simProfit(p) {
+    const costo = num(p.price), venta = num(p.sellPrice);
+    const offers = Array.isArray(p.offers) ? p.offers : [], mix = Array.isArray(p.mix) ? p.mix.map((x) => or(x, 0)) : [];
+    if (!costo || !venta || !offers.length || mix.length !== offers.length) return null;
+    if (mix.some((x) => x < 0) || Math.abs(mix.reduce((s, x) => s + x, 0) - 100) > 1e-9) return null;
+    const { entEfec, fleteC, cpaC } = costParts(p);
+    const byOffer = offers.map((o, i) => {
+      const sell = o.qty * venta * (1 - (o.pct || 0) / 100);
+      return { qty: o.qty, sell, util: sell - o.qty * costo - fleteC - cpaC, w: mix[i] };
+    });
+    const perDelivered = byOffer.reduce((s, o) => s + (o.w / 100) * o.util, 0);
+    return { perDelivered, perOrder: perDelivered * entEfec, entEfec, byOffer };
+  }
+
+  // Ventas al día = pedidos que entran. paying = los que llegan y pagan.
+  function simMonth(sim, salesPerDay, days = SIM_DAYS) {
+    if (!sim) return null;
+    const s = Math.max(0, num(salesPerDay) || 0);
+    const day = s * sim.perOrder;
+    return { month: day * days, day, perSale: sim.perOrder, paying: s * sim.entEfec };
+  }
+
+  // Tabla «Si el CPA se te sube»: de menor a mayor, sin repetidos. Zonas del tope (CPA máximo a una unidad) con cpaZones del Testeo.
+  function simCpaRows(p) {
+    const cost = unitCost(p), base = simProfit(p);
+    if (!cost || !base) return null;
+    const hoy = or(p.cpa, COST_DEFAULTS.cpa), tope = cost.cpaMax;
+    const r100 = (x) => Math.max(0, Math.round(x / 100) * 100);
+    const pts = [];
+    if (tope > 0) { const z = core.testing.cpaZones(Math.round(tope)); pts.push({ cpa: z.escala }, { cpa: Math.round(tope), tag: 'max' }, { cpa: z.apaga }); }
+    pts.push({ cpa: r100(hoy * 0.6) }, { cpa: r100(hoy * 1.3) }, { cpa: r100(hoy * 1.6) }, { cpa: hoy, tag: 'hoy' });
+    const seen = new Map();
+    pts.forEach((x) => {
+      const prev = seen.get(x.cpa);
+      if (!prev) seen.set(x.cpa, { ...x });
+      else if (x.tag === 'hoy' || !prev.tag) prev.tag = x.tag || prev.tag;
+    });
+    const zones = tope > 0 ? core.testing.cpaZones(Math.round(tope)) : null;
+    return [...seen.values()].sort((a, b) => a.cpa - b.cpa).map((x) => {
+      const sim = simProfit({ ...p, cpa: x.cpa }), m = simMonth(sim, p.salesPerDay);
+      const light = !zones || x.cpa > zones.tope ? 'r' : x.cpa > zones.escala ? 'y' : 'g';
+      return { cpa: x.cpa, perOrder: sim.perOrder, month: m.month, tag: x.tag || null, light };
+    });
+  }
+
   // Color del margen: rojo menos de 10%, amarillo de 10% a 15%, verde desde 15% (mínimo sano) e ideal desde 20%.
   // Los cortes son MARGIN del tablero (modules/pnl/core/diagnostics.js).
   function marginLevel(m) {
@@ -655,6 +706,6 @@
   core.search = {
     LIMITS, PROV_ZONES, provZone, STAGES, stage, stageRange, PYRAMID, VDO, STRATEGIES, BY_PROVIDER, CAZA, cazaMethod, ESPIA, espiaMode, WINNER, WINNER_GROUPS, winnerCheck, FLOW, TOOLS, RESEARCH, MISTAKES,
     COUNTRIES, STATUS, MSP, mspLevel, VALUE, SATURATION, COST_DEFAULTS, SCORE_MAX, SCORE_LEVELS, FILTERS,
-    unitCost, priceFor, marginLevel, competition, ageMonths, scoreParts, score, scoreLevel, evaluate, list, stats, unsaved,
+    unitCost, priceFor, SIM_DAYS, simProfit, simMonth, simCpaRows, marginLevel, competition, ageMonths, scoreParts, score, scoreLevel, evaluate, list, stats, unsaved,
   };
 })();
