@@ -1850,6 +1850,31 @@ JSDOM.fromFile(path.join(__dirname, '..', 'index.html'), {
     assert.strictEqual(PYL.app.state.dkprompt.open, false);
   };
 
+  // SPEC 31: en Landing en Shopify las reseñas (Gemini) van en el paso 2, antes de «Generar la página».
+  const ldTest = async () => {
+    const $ = (q) => document.querySelector(q), S = PYL.app.state.landing, antes = S.active;
+    const titulos = [...document.querySelectorAll('#d-steps .fl-tx > b')].map((b) => b.textContent);
+    assert.strictEqual(titulos[1], 'Reseñas', 'Reseñas en la posición 2');
+    assert.strictEqual(titulos[2], 'Generar manual', 'Generar manual en la posición 3');
+    assert.strictEqual(titulos[3], 'Generar la página', 'Generar la página en la posición 4');
+    document.querySelectorAll('#d-steps .fl-node')[1].click();
+    const prompts = [...document.querySelectorAll('#d-step .ld-prompt > .row > b')].map((b) => b.textContent);
+    assert.deepStrictEqual([...prompts], ['1. Reseñas del producto (Gemini)', '2. Fotos del producto para las reseñas (6 imágenes)'], 'El paso 2 muestra sus dos prompts');
+    assert.ok($('#d-step .ld-prompt > p').textContent.includes('Juliana Restrepo – Medellín, Antioquia'), 'Prompt de Gemini con el ejemplo');
+    assert.ok(!$('#d-step').textContent.includes('TrustWill'), 'Sin TrustWill');
+    document.querySelectorAll('#d-steps .fl-node')[2].click();
+    assert.ok($('#d-step #d-t-dose') && $('#d-step .ld-more summary').textContent === 'Los 10 capítulos', 'Generar manual: campo de dosis y capítulos');
+    document.querySelectorAll('#d-steps .fl-node')[3].click();
+    const p3 = [...document.querySelectorAll('#d-step .ld-prompt > .row > b')].map((b) => b.textContent);
+    assert.deepStrictEqual([...p3], ['1. Mensaje para la skill (/nova-producto-full)'], 'El paso 3 muestra solo el prompt de /nova-producto-full');
+    assert.ok(!$('#d-step').textContent.includes('mi-pagina-vidanova'), 'Sin la skill vieja');
+    const mas = document.querySelectorAll('#d-step .ld-more');
+    assert.ok(mas.length === 1 && mas[0].querySelector('summary').textContent === 'Cómo lo pego en Shopify' && mas[0].querySelectorAll('.bd > p').length === 8, 'Desplegable con los 8 pasos para pegar el .txt');
+    const li = mas[0].parentElement;
+    assert.ok(li.classList.contains('ld-has-more') && li.querySelector('.ld-check').textContent.includes('Liquid personalizado'), 'El desplegable va dentro de la tarjeta de su casilla');
+    document.querySelectorAll('#d-steps .fl-node')[Math.min(antes, titulos.length - 1)].click();
+  };
+
   // 10. Prompt buscar anuncios: botón flotante verde y panel en Desarrollo.
   const apTest = async () => {
     let copiado = null;
@@ -4191,7 +4216,7 @@ JSDOM.fromFile(path.join(__dirname, '..', 'index.html'), {
     if (previo === undefined) delete store['pyl-search'];
   };
 
-  return lgTest().then(dkTest).then(apTest).then(chTest).then(chCadenaTest).then(chDurasTest).then(hubTest).then(hubTest2).then(hubTest3).then(hubTest4).then(hubTest5).then(tkTest1).then(tkTest2).then(tkTest3).then(tkTest4).then(tkTest5).then(tkTest6).then(tkTest7).then(tkTest8).then(tkTest9).then(tkTest10).then(tkTest11).then(tkTest12).then(ckTest).then(mwTest1).then(mwTest2).then(mwTest3).then(mwTest4).then(ixTest1).then(ixTest2).then(czTest).then(spyTest).then(qkTest).then(pvTest).then(fresca).then((d2) => {
+  return lgTest().then(dkTest).then(ldTest).then(apTest).then(chTest).then(chCadenaTest).then(chDurasTest).then(hubTest).then(hubTest2).then(hubTest3).then(hubTest4).then(hubTest5).then(tkTest1).then(tkTest2).then(tkTest3).then(tkTest4).then(tkTest5).then(tkTest6).then(tkTest7).then(tkTest8).then(tkTest9).then(tkTest10).then(tkTest11).then(tkTest12).then(ckTest).then(mwTest1).then(mwTest2).then(mwTest3).then(mwTest4).then(ixTest1).then(ixTest2).then(czTest).then(spyTest).then(qkTest).then(pvTest).then(fresca).then((d2) => {
     const doc2 = d2.window.document;
     assert.deepStrictEqual([...doc2.querySelectorAll('#b-strats .st-tab')].map((b) => b.textContent.length > 0), [true, true, true, true], 'Estrategias muestra 4 tarjetas');
     assert.deepStrictEqual([...d2.window.PYL.core.search.STRATEGIES.map((x) => x.k)], ['vdo', 'prov', 'caza', 'espia'], 'STRATEGIES = vdo, prov, caza y espia');

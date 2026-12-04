@@ -27,6 +27,17 @@
   Object.entries({ price: 'skill', comp: 'skill', slug: 'skill', up: 'galeria', urls: 'galeria' }).forEach(([k, to]) => {
     if (S.done['crear.' + k]) { S.done[to + '.' + k] = true; delete S.done['crear.' + k]; }
   });
+  // TrustWill salió del paso de reseñas (SPEC 31): borro sus casillas viejas; "resenas.fotos" sigue.
+  ['ali', 'imp', 'num', 'mine', 'alt'].forEach((k) => { delete S.done['resenas.' + k]; });
+  // El paso 3 pasó de /mi-pagina-vidanova a /nova-producto-full (SPEC 31): borro sus casillas viejas y la de Precio; add, comp, slug y url siguen.
+  ['feed', 'title', 'run', 'html', 'paste', 'price'].forEach((k) => { delete S.done['skill.' + k]; });
+  // El manual de regalo salió de Recursos a su propio paso «Generar manual»: conservo lo marcado.
+  if (S.done['galeria.manual']) { S.done['manual.pdf'] = true; delete S.done['galeria.manual']; }
+  // El Inventario pasó de «Vincular con Dropi» a una sola casilla de «Generar la página»: marcada si ya tenía las dos.
+  if (S.done['dropify.suc'] && S.done['dropify.track']) S.done['skill.stock'] = true;
+  ['suc', 'track'].forEach((k) => { delete S.done['dropify.' + k]; });
+  // «Agregar recursos» ya no trae las imágenes que hace /nova-producto-full: borro sus casillas.
+  ['mujer', 'antes', 'despues', 'recibes', 'uso', 'bloque1', 'bloque2', 'bloque3'].forEach((k) => { delete S.done['galeria.' + k]; });
 
   // Avisa a la guía de Meta Ads (modules/ads/app/ads.js), que usa el nombre y el precio del producto.
   // Con otro producto, el identificador de URL escrito a mano ya no aplica.
