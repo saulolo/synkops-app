@@ -8,6 +8,13 @@
 .ld-checks{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:ld}
 .ld-check{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:flex-start;gap:12px;padding:11px 13px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.45;transition:border-color .2s,background .2s}
 .ld-more{margin-top:6px;padding:0 13px;font-size:13.5px}
+/* Casilla con desplegable: casilla y desplegable forman una sola tarjeta (el desplegable alineado con el texto). */
+.ld-has-more{border-radius:12px;background:var(--card);border:1px solid var(--line);transition:border-color .2s}
+.ld-has-more:hover{border-color:var(--b)}
+.ld-has-more.on{background:var(--g-bg);border-color:rgba(34,197,94,.45)}
+.ld-has-more>.ld-check,.ld-has-more>.ld-check.on{border:0;background:transparent}
+.ld-has-more>.ld-more{margin:0;padding:0 13px 4px 47px}
+.ld-has-more>.ld-more summary{padding:0 0 8px}
 .ld-more summary{padding:8px 0}
 .ld-more .bd p{margin:0 0 6px;line-height:1.45}
 .ld-check:hover{border-color:var(--b)}

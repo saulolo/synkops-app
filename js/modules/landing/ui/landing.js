@@ -210,11 +210,11 @@
     const list = el(s.ordered ? 'ol' : 'ul', 'ld-checks mt-s');
     s.items.forEach((it) => {
       const k = ctx.key(s, it), done = !!ctx.done[k];
-      const li = el('li'), b = button('ld-check' + (done ? ' on' : ''), null, () => on.toggle(k));
+      const li = el('li', it.more ? 'ld-has-more' + (done ? ' on' : '') : null), b = button('ld-check' + (done ? ' on' : ''), null, () => on.toggle(k));
       b.setAttribute('aria-pressed', String(done));
       b.append(el('i', null, done ? '✓' : ''), seg('span', null, it.t));
       li.append(b);
-      // Desplegable opcional bajo la casilla: it.more = { t, groups: [[título, [valores]]] }.
+      // Desplegable opcional dentro de la tarjeta de la casilla: it.more = { t, groups: [[título, [valores]]] }.
       if (it.more) {
         const d = el('details', 'acc ld-more'), bd = el('div', 'bd');
         d.append(el('summary', null, it.more.t));

@@ -274,15 +274,16 @@ Si en A o C no está en Dropi, va a Desarrollo con el laboratorio aliado (Goldbo
 
 ## 🛍️ Desarrollo de la landing
 
-Módulo 5 de NovaSociety: lo que hago a mano para montar el producto en Shopify. La descripción en HTML la entrega la skill de Claude **"Mi Página Vida Nova"**; la pestaña guía el resto, paso a paso y con casillas que se guardan. Las sub-pestañas van numeradas (**1** Landing en Shopify, **2** Meta Ads, **3** TikTok Ads · pronto):
+Módulo 5 de NovaSociety: lo que hago a mano para montar el producto en Shopify. La página (lista para un bloque de Liquid personalizado y conectada a Releasit) y los prompts de la galería los entrega la skill de Claude **`/nova-producto-full`**; la pestaña guía el resto, paso a paso y con casillas que se guardan. Las sub-pestañas van numeradas (**1** Landing en Shopify, **2** Meta Ads, **3** TikTok Ads · pronto):
 
-- **Landing en Shopify** en 7 pasos: Antes de empezar → Generar la página → Recursos de la página → Vincular con Dropi → Formulario y ofertas → Reseñas → Revisión final (su botón lleva a Meta Ads).
-- **Generar la página:** prompts para alimentar la IA, el título y la skill; precios para Shopify (precio y precio de comparación), identificador de URL y la **URL de la product page** lista para copiar (la misma del paso 1 de Meta Ads: se edita en cualquiera de los dos).
-- **Recursos de la página:** prompts de las 13 imágenes y del **manual de regalo en PDF** (skill `/manual-producto-pdf`: escribo la dosis de la etiqueta, toco *Generar prompt* y sale con el nombre y el ID de Dropi del producto); al final, subir todo a *Contenido → Archivos* y pegar sus URL en el HTML.
-- Dropify e inventario.
+- **Landing en Shopify** en 8 pasos: Antes de empezar → Reseñas → Generar manual → Generar la página → Agregar recursos → Vincular con Dropi → Formulario y ofertas → Revisión final (su botón lleva a Meta Ads).
+- **Reseñas** (antes de la página, porque la skill las necesita): prompt para que **Gemini** escriba mínimo 6 reseñas de clientes colombianos con un formato fijo, y mínimo 6 imágenes reales del producto (Amazon, AliExpress u otras tiendas) para adjuntarles; si no existen, hay un prompt para generarlas con IA.
+- **Generar manual:** el **manual de regalo en PDF** con la skill `/manual-producto-pdf` (escribo la dosis de la etiqueta, toco *Generar prompt* y sale con el nombre y el ID de Dropi del producto), lo que entrega y sus 10 capítulos.
+- **Generar la página:** creo el producto con un nombre provisional, lanzo `/nova-producto-full` (prompt con producto, precio, país y reseñas), genero y subo las 6 fotos de la galería, pego el `.txt` en un bloque de Liquid personalizado (desplegable con los 8 pasos), precio de comparación, inventario, identificador de URL y la **URL de la product page** lista para copiar (la misma del paso 1 de Meta Ads: se edita en cualquiera de los dos).
+- **Agregar recursos:** prompts de las imágenes que la skill no hace (anuncio estático, ficha técnica, GIF, testimonial y miniatura del regalo); al final, subir todo a *Contenido → Archivos* y pegar sus URL.
+- Dropify.
 - **Releasit** con ofertas de 1, 2 y 3 unidades (descuentos de 0%, 20% y 30%).
 - Títulos y etiquetas con unidad, regalo y garantía; prompts de miniaturas.
-- **Reseñas** (TrustWill): primero reúno mínimo 6 imágenes reales del producto (Amazon o similares); si no existen, hay un prompt para generarlas con IA.
 - **Traer de mi candidato** llena nombre, ID de Dropi y precios desde Buscar producto.
 - **Meta Ads:** paso a paso según la estrategia que voy a montar (selector ABO / CBO; CBO aparece como "pronto"). ABO: campaña de testeo (1 campaña → 4 conjuntos → 1 anuncio con su video en cada uno, 30.000 al día por conjunto). Mapa informativo de la campaña, tabla "campo → valor" en cada paso, nombre de la campaña (día de mañana, mes y primer nombre del producto), fecha de inicio (mañana, 5:00 a. m.), URL de la product page con identificador editable, ciudades excluidas de Lugares (al día con Meta; Amazonas, Guainía, Vaupés y Vichada completos) y prompt de 3 copies, títulos y descripciones.
 - TikTok Ads aparece como "pronto".

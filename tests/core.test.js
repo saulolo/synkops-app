@@ -2797,6 +2797,62 @@ caso('El Espía: estrategia, pantalla, entradas, prompts con marcador y espiaMod
   assert.strictEqual(espiaMode('b').k, 'b');
 });
 
+// SPEC 31: en Landing en Shopify las reseñas se hacen en Gemini y van en el paso 2, antes de generar la página; TrustWill salió.
+caso('landing: reseñas con Gemini en el paso 2 y sin TrustWill', () => {
+  const S = core.STEPS, paso = (k) => S.find((s) => s.k === k);
+  assert.deepStrictEqual(S.map((s) => s.k), ['prep', 'resenas', 'manual', 'skill', 'galeria', 'dropify', 'releasit', 'revision']);
+  const r = paso('resenas');
+  assert.deepStrictEqual(r.items.map((it) => it.k), ['gemini', 'fotos']);
+  assert.deepStrictEqual(r.prompts.map((p) => p.k), ['gemini', 'fotos']);
+  const g = r.prompts[0].text, n = core.LANDING.ownReviews;
+  assert.strictEqual(n, 6);
+  assert.ok(g.includes('{producto}'), 'El prompt de Gemini lleva {producto}');
+  assert.ok(g.includes(`mínimo ${n} reseñas`), 'Mínimo de reseñas de LANDING.ownReviews');
+  assert.ok(g.includes('Nombre Apellido – Ciudad, Departamento ⭐⭐⭐⭐⭐'), 'Formato de la reseña');
+  assert.ok(g.includes('Juliana Restrepo – Medellín, Antioquia ⭐⭐⭐⭐⭐\n"Llevo 6 meses de operada y es el único multivitamínico que no me da náuseas ni me cae pesado. Me tomo las dos cápsulas con el desayuno y listo. Súper recomendado."'), 'Ejemplo tal cual');
+  assert.ok(core.fill(g, { producto: 'Magnesio Plus' }).includes('contra entrega: Magnesio Plus.'), 'fill pone el nombre');
+  assert.ok(core.fill(g, {}).includes('contra entrega: el producto.'), 'Sin nombre queda «el producto»');
+  assert.strictEqual(r.prompts[1].t, `2. Fotos del producto para las reseñas (${n} imágenes)`);
+  assert.ok(JSON.stringify(r.prompts[1].tip).includes('El texto de las reseñas es el que generé en Gemini'));
+  assert.ok(!JSON.stringify(S).includes('TrustWill'), 'Ningún texto menciona TrustWill');
+  assert.ok(!('imports' in core.LANDING) && !('aliSales' in core.LANDING), 'Sin LANDING.imports ni LANDING.aliSales');
+  const sk = paso('skill');
+  // Paso 3 con /nova-producto-full (reemplaza a /mi-pagina-vidanova).
+  const txt = (it) => JSON.stringify(sk.items.find((x) => x.k === it).t);
+  assert.deepStrictEqual(sk.items.map((it) => it.k), ['add', 'nova', 'gallery', 'images', 'upload', 'page', 'liquid', 'comp', 'stock', 'slug', 'url']);
+  const liq = sk.items.find((it) => it.k === 'liquid').more;
+  assert.strictEqual(liq.t, 'Cómo lo pego en Shopify');
+  assert.deepStrictEqual(liq.groups.map(([h]) => h), ['1', '2', '3', '4', '5', '6', '7', '8'], 'Ocho pasos para pegar el .txt');
+  const pasos = JSON.stringify(liq.groups);
+  for (const x of ['Editar tema', 'Agregar sección → Liquid personalizado', '0 px', 'Plantilla del tema', 'Incrustaciones de aplicaciones', 'Releasit']) assert.ok(pasos.includes(x), 'Falta: ' + x);
+  assert.ok(txt('images').includes('Google Flow') && txt('upload').includes('Multimedia'));
+  assert.ok(txt('comp').startsWith('["Modifiqué el "') && txt('stock').includes('Editar sucursales') && txt('stock').includes('Inventario sin seguimiento'), 'Precio de comparación e Inventario');
+  const dk = paso('dropify');
+  assert.deepStrictEqual(dk.items.map((it) => it.k), ['id', 'link', 'price', 'save'], 'El Inventario salió de Vincular con Dropi');
+  assert.ok(!JSON.stringify(dk).includes('Inventario'), 'Vincular con Dropi ya no habla de Inventario');
+  // Paso 3 «Generar manual»: el prompt del manual (con su campo de dosis) salió de Recursos.
+  const m = paso('manual'), ga = paso('galeria');
+  assert.strictEqual(m.t, 'Generar manual');
+  assert.deepStrictEqual(m.items.map((it) => it.k), ['give', 'pdf', 'check']);
+  assert.deepStrictEqual(m.prompts.map((p) => p.k), ['manual']);
+  assert.ok(m.prompts[0].text.startsWith('/manual-producto-pdf\n') && m.prompts[0].ask.k === 'dose', 'Prompt del manual con el campo de dosis');
+  assert.strictEqual(m.items[2].more.groups.length, 10, 'Los 10 capítulos');
+  assert.ok(JSON.stringify(m.warn).includes('nada de curar, tratar o regenerar'));
+  assert.strictEqual(ga.t, 'Agregar recursos');
+  assert.deepStrictEqual(ga.items.map((it) => it.k), ['anuncio', 'ficha', 'gif2', 'testimonio', 'regalo', 'up', 'urls'], 'Sin las imágenes que hace la skill');
+  assert.deepStrictEqual(ga.prompts.map((p) => p.k), ['anuncio', 'ficha', 'gif2foto', 'gif2video', 'testimonio', 'regalo']);
+  assert.ok(!ga.items.some((it) => it.k === 'manual') && !ga.prompts.some((p) => p.k === 'manual') && !JSON.stringify(ga.p).includes('manual'), 'Recursos ya no trae el manual');
+  assert.ok(txt('add').includes('nombre provisional'), 'add dice «nombre provisional»');
+  assert.deepStrictEqual(sk.prompts.map((p) => p.k), ['nova']);
+  const nova = sk.prompts[0].text;
+  assert.ok(nova.startsWith('/nova-producto-full\n'), 'Empieza con la skill');
+  for (const x of ['{producto}', '{precio}', 'País: Colombia', 'Reseñas: [pega las que generé en Gemini]', 'Desarrolla este producto entero.']) assert.ok(nova.includes(x), 'Falta: ' + x);
+  assert.ok(!JSON.stringify(S).includes('mi-pagina-vidanova') && !('warn' in sk), 'Sin /mi-pagina-vidanova ni warn');
+  const [, o2, o3] = core.LANDING.offers;
+  assert.ok(txt('page').includes(`${o2.pct} % y ${o3.pct} % de descuento`) && o2.pct === 20 && o3.pct === 30, 'Descuentos de LANDING.offers');
+  assert.ok(txt('gallery').includes('6 prompts para Nano Banana Pro'));
+});
+
 // SPEC 24: el emoji salió de los datos de core; queda el nombre de un ícono del set propio (js/shared/ui/icons.js,
 // capa ui: se carga aparte, no va en la lista de core de js/index.js) o 'dot' (punto de semáforo).
 caso('Íconos: todo campo icon de core es un nombre del set y ningún texto empieza con emoji', () => {
