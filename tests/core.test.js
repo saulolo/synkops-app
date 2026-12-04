@@ -11,7 +11,7 @@ const caso = (nombre, fn) => casos.push([nombre, fn]);
 
 caso('exporta todas las funciones del núcleo aplanadas', () => {
   const claves = Object.keys(core).sort().join(',');
-  assert.strictEqual(claves, 'ABO_STEPS,ADS,AD_STRATEGIES,AP_DEFAULTS,BASE_FORMULA,BASE_HEAD,BASE_METRICS,BY_PROVIDER,CAZA,CH_CPA_READ,CH_HELP,CH_SIDES,CK_DAYS,CK_MONTHS,COST_DEFAULTS,COUNTRIES,CPA_ZONES,CTR_UNIQUE_WARN,DK_DEFAULTS,DK_OPEN_CAT,DK_TOT_TOLERANCE,ESPIA,EXCLUDED,F,FAIL_HEAD,FILTERS,FLOW,GENERIC_CPA,GOALS,HARD_METRICS,HEADERS,HOME_EPOCH,HOME_NAME,HOME_QUOTES,HOME_SEED,HOME_SLOTS,HUB_DEFAULTS,HUB_VERSION,IX_VERSION,LADDER_BLOCKS,LANDING,LEVELS,LG_ACCOUNTS,LG_BANK,LG_CATALOG,LG_DAYS,LG_NEQUI,LG_PARTS,LG_STAGES,LG_STORE,LG_TEMPLATES,LIMITS,MARGIN,MISTAKES,MSP,MW_API,MW_EVERY,MW_PI_TYPES,MW_SALE_TYPES,MW_VERSION,NS_TEST,PROV_ZONES,PYRAMID,RESEARCH,SATURATION,SCALE_ACTIONS,SCALE_CASES,SCALE_DAYS,SCALE_FREE,SCALE_GUARDS,SCALE_MAP,SCALE_METHODS,SCALE_PRACTICE,SCALE_RULES,SCALING_PARTS,SCORE_LEVELS,SCORE_MAX,SIM_DEFAULTS,SIM_SCENARIOS,SIM_STEP,STAGES,STATUS,STEPS,STRATEGIES,SURF_HEAD,SURF_STEPS,TESTING_PARTS,TEST_ACTIONS,TEST_BEST_SINCE,TEST_CASES,TEST_CHAIN,TEST_CUTS,TEST_HEAD,TEST_PRACTICE,TEST_RULES,TEST_SCALE_NOTE,TEST_STEPS,TEST_VERSION,TK_ALERT_MAX,TK_HISTORY_DAYS,TK_VERSION,TOOLS,URL_BASE,VALUE,VDO,WINNER,WINNER_GROUPS,actions,addDays,adsView,ageMonths,aggregate,apImport,apPlaceholders,apPrompt,apValues,budgetSteps,buildDropi,buildExport,buildMeta,buildMetrics,buildTemplate,campaignName,cascade,cazaMethod,cellVal,chChain,chHard,chPlat,ckAngles,ckDate,ckDay,ckLabel,ckTime,classify,competition,copText,count,cpaZones,cycles,defaultSlug,dkN,dkPlaceholders,dkPrompt,dkValues,espiaMode,evaluate,fill,fmt,fullTitle,funnel,homeDay,homeGreeting,homeHello,homeOrder,homePick,homeSlot,hubAdd,hubCheck,hubClean,hubDefaults,hubDomain,hubFavicon,hubInitials,hubLoad,hubOrder,hubRemove,hubSet,hubUrl,isDropi,isMetrics,ixFunnel,ixLoad,ixPnl,ixTasks,ixTesting,key,kpis,lgForm,lgFromCand,lgMessage,lgMoney,lgMoneyText,lgPhone,lgPrefill,lgTemplate,lgValues,list,marginLevel,matchProduct,mspLevel,mwAction,mwAlerts,mwCut,mwError,mwK,mwLoad,mwPhoto,mwRow,mwRows,mwTotals,mwVerdict,nf,norm,num,offerTexts,parseCSV,periodLabel,practiceBest,practiceDecide,practiceNew,practiceNext,practiceOrder,practiceShow,practiceView,previous,previousRange,priceFor,prices,products,progress,projectedVsPrevious,projection,provZone,quickAdd,quickCheck,quickPrice,quickRemove,quickUpdate,roundLike,rowCells,scaleCheck,scaleFree,scaleGuard,scaleLadder,scaleMethod,scalePracticeBest,scalePracticeDecide,scalePracticeNew,scalePracticeNext,scalePracticeOrder,scalePracticeShow,scalePracticeView,scaleVerdict,scaleZone,scalingPart,score,scoreLevel,scoreParts,short,simAt,simBroken,simChain,simCheck,simEnd,simExpect,simLoad,simNum,simRng,simRun,simulate,slugify,stage,stageRange,stats,story,strategy,testBar,testCheck,testDay,testFree,testRange,testVerdict,testingPart,tkAdd,tkAddDays,tkAddSub,tkAlertText,tkCanCarry,tkCarry,tkCarrySource,tkDateLabel,tkDayDate,tkDayKey,tkDayLabel,tkDelete,tkDeleteSub,tkDueAlert,tkEdit,tkEditSub,tkEmpty,tkIsHour,tkLoad,tkMove,tkMoveSub,tkMoveSubTo,tkMsToNextHour,tkParseHour,tkPastDays,tkProgress,tkRollOver,tkSetAll,tkSetHour,tkShortDate,tkTasksOf,tkToggle,tkToggleCollapsed,tkToggleSub,toISO,todayISO,unitBase,unitCost,unitEconomics,unsaved,verdict,view,weeks,winnerCheck,words,writeRegistro');
+  assert.strictEqual(claves, 'ABO_STEPS,ADS,AD_STRATEGIES,AP_DEFAULTS,BASE_FORMULA,BASE_HEAD,BASE_METRICS,BY_PROVIDER,CAZA,CH_CPA_READ,CH_HELP,CH_SIDES,CK_DAYS,CK_MONTHS,COST_DEFAULTS,COUNTRIES,CPA_ZONES,CTR_UNIQUE_WARN,DK_DEFAULTS,DK_OPEN_CAT,DK_TOT_TOLERANCE,ESPIA,EXCLUDED,F,FAIL_HEAD,FILTERS,FLOW,GENERIC_CPA,GOALS,HARD_METRICS,HEADERS,HOME_EPOCH,HOME_NAME,HOME_QUOTES,HOME_SEED,HOME_SLOTS,HUB_DEFAULTS,HUB_VERSION,IX_VERSION,LADDER_BLOCKS,LANDING,LEVELS,LG_ACCOUNTS,LG_BANK,LG_CATALOG,LG_DAYS,LG_NEQUI,LG_PARTS,LG_STAGES,LG_STORE,LG_TEMPLATES,LIMITS,MARGIN,MISTAKES,MSP,MW_API,MW_EVERY,MW_PI_TYPES,MW_SALE_TYPES,MW_VERSION,NS_TEST,PROV_ZONES,PYRAMID,RESEARCH,SATURATION,SCALE_ACTIONS,SCALE_CASES,SCALE_DAYS,SCALE_FREE,SCALE_GUARDS,SCALE_MAP,SCALE_METHODS,SCALE_PRACTICE,SCALE_RULES,SCALING_PARTS,SCORE_LEVELS,SCORE_MAX,SIM_DAYS,SIM_DEFAULTS,SIM_SCENARIOS,SIM_STEP,STAGES,STATUS,STEPS,STRATEGIES,SURF_HEAD,SURF_STEPS,TESTING_PARTS,TEST_ACTIONS,TEST_BEST_SINCE,TEST_CASES,TEST_CHAIN,TEST_CUTS,TEST_HEAD,TEST_PRACTICE,TEST_RULES,TEST_SCALE_NOTE,TEST_STEPS,TEST_VERSION,TK_ALERT_MAX,TK_HISTORY_DAYS,TK_VERSION,TOOLS,URL_BASE,VALUE,VDO,WINNER,WINNER_GROUPS,actions,addDays,adsView,ageMonths,aggregate,apImport,apPlaceholders,apPrompt,apValues,budgetSteps,buildDropi,buildExport,buildMeta,buildMetrics,buildTemplate,campaignName,cascade,cazaMethod,cellVal,chChain,chHard,chPlat,ckAngles,ckDate,ckDay,ckLabel,ckTime,classify,competition,copText,count,cpaZones,cycles,defaultSlug,dkN,dkPlaceholders,dkPrompt,dkValues,espiaMode,evaluate,fill,fmt,fullTitle,funnel,homeDay,homeGreeting,homeHello,homeOrder,homePick,homeSlot,hubAdd,hubCheck,hubClean,hubDefaults,hubDomain,hubFavicon,hubInitials,hubLoad,hubOrder,hubRemove,hubSet,hubUrl,isDropi,isMetrics,ixFunnel,ixLoad,ixPnl,ixTasks,ixTesting,key,kpis,lgForm,lgFromCand,lgMessage,lgMoney,lgMoneyText,lgPhone,lgPrefill,lgTemplate,lgValues,list,marginLevel,matchProduct,mspLevel,mwAction,mwAlerts,mwCut,mwError,mwK,mwLoad,mwPhoto,mwRow,mwRows,mwTotals,mwVerdict,nf,norm,num,offerTexts,parseCSV,periodLabel,practiceBest,practiceDecide,practiceNew,practiceNext,practiceOrder,practiceShow,practiceView,previous,previousRange,priceFor,prices,products,progress,projectedVsPrevious,projection,provZone,quickAdd,quickCheck,quickPrice,quickRemove,quickUpdate,roundLike,rowCells,scaleCheck,scaleFree,scaleGuard,scaleLadder,scaleMethod,scalePracticeBest,scalePracticeDecide,scalePracticeNew,scalePracticeNext,scalePracticeOrder,scalePracticeShow,scalePracticeView,scaleVerdict,scaleZone,scalingPart,score,scoreLevel,scoreParts,short,simAt,simBroken,simChain,simCheck,simCpaRows,simEnd,simExpect,simLoad,simMonth,simNum,simProfit,simRng,simRun,simulate,slugify,stage,stageRange,stats,story,strategy,testBar,testCheck,testDay,testFree,testRange,testVerdict,testingPart,tkAdd,tkAddDays,tkAddSub,tkAlertText,tkCanCarry,tkCarry,tkCarrySource,tkDateLabel,tkDayDate,tkDayKey,tkDayLabel,tkDelete,tkDeleteSub,tkDueAlert,tkEdit,tkEditSub,tkEmpty,tkIsHour,tkLoad,tkMove,tkMoveSub,tkMoveSubTo,tkMsToNextHour,tkParseHour,tkPastDays,tkProgress,tkRollOver,tkSetAll,tkSetHour,tkShortDate,tkTasksOf,tkToggle,tkToggleCollapsed,tkToggleSub,toISO,todayISO,unitBase,unitCost,unitEconomics,unsaved,verdict,view,weeks,winnerCheck,words,writeRegistro');
 });
 
 caso('Costeo: proveedor 30.000 da precio $99.900 y tope $21.617', () => {
@@ -35,6 +35,56 @@ caso('Costeo: mi precio (números del Lab con proveedor 17.000 y flete 20.000)',
   assert.strictEqual(Math.round(b.utilidad), -13667);
   assert.strictEqual(Math.round(b.cpaMax), 8167);
   assert.strictEqual(Math.round(b.margen * 100), -23);
+});
+
+caso('Costeo: cuánto me queda (mezcla de ofertas, mes, día y tabla de CPA)', () => {
+  const offers = [{ qty: 1, pct: 0 }, { qty: 2, pct: 20 }, { qty: 3, pct: 30 }];
+  const p = { price: 17000, flete: 20000, sellPrice: 84900, offers };
+  // Solo a una unidad
+  const uno = core.simProfit({ ...p, mix: [100, 0, 0] });
+  assert.strictEqual(Math.round(uno.perDelivered), 11233);
+  assert.strictEqual(Math.round(uno.perOrder), 5617);
+  const mUno = core.simMonth(uno, 20);
+  assert.strictEqual(Math.round(mUno.day), 112333);
+  assert.strictEqual(Math.round(mUno.month), 3370000);
+  assert.strictEqual(Math.round(mUno.paying), 10);
+  // Mezcla 60 / 25 / 15
+  const mez = core.simProfit({ ...p, mix: [60, 25, 15] });
+  assert.deepStrictEqual(mez.byOffer.map((o) => Math.round(o.util)), [11233, 45173, 70623]);
+  assert.strictEqual(Math.round(mez.byOffer[1].sell), 135840);
+  assert.strictEqual(Math.round(mez.byOffer[2].sell), 178290);
+  assert.strictEqual(Math.round(mez.perDelivered), 28627);
+  const mMez = core.simMonth(mez, 20);
+  assert.strictEqual(Math.round(mMez.perSale), 14313);
+  assert.strictEqual(Math.round(mMez.day), 286268);
+  assert.strictEqual(Math.round(mMez.month), 8588050);
+  // Ventas 0 → todo 0
+  const cero = core.simMonth(mez, 0);
+  assert.deepStrictEqual([cero.month, cero.day, cero.paying], [0, 0, 0]);
+  // Datos que faltan o mezcla que no suma 100 → null
+  assert.strictEqual(core.simProfit({ ...p, mix: [50, 30, 30] }), null);
+  assert.strictEqual(core.simProfit({ ...p, mix: [60, 25] }), null);
+  assert.strictEqual(core.simProfit({ ...p, price: 0, mix: [100, 0, 0] }), null);
+  assert.strictEqual(core.simProfit({ ...p, sellPrice: 0, mix: [100, 0, 0] }), null);
+  assert.strictEqual(core.simMonth(null, 20), null);
+  // Precio bajo → negativo
+  assert.ok(core.simMonth(core.simProfit({ ...p, sellPrice: 60000, mix: [100, 0, 0] }), 20).month < 0);
+  // Tabla «Si el CPA se te sube»
+  const rows = core.simCpaRows({ ...p, cpa: 15000, mix: [60, 25, 15], salesPerDay: 20 });
+  const cpas = rows.map((r) => r.cpa);
+  assert.deepStrictEqual(cpas, [...cpas].sort((a, b) => a - b), 'ordenadas');
+  assert.strictEqual(new Set(cpas).size, cpas.length, 'sin repetidos');
+  const hoy = rows.find((r) => r.tag === 'hoy'), max = rows.find((r) => r.tag === 'max');
+  assert.strictEqual(hoy.cpa, 15000);
+  assert.strictEqual(max.cpa, Math.round(core.unitCost({ ...p }).cpaMax));
+  assert.strictEqual(Math.round(hoy.month), 8588050, 'la fila hoy coincide con la tarjeta');
+  const z = core.cpaZones(max.cpa);
+  rows.forEach((r) => assert.strictEqual(r.light, r.cpa <= z.escala ? 'g' : r.cpa <= z.tope ? 'y' : 'r'));
+  assert.ok(rows.some((r) => r.light === 'g') && rows.some((r) => r.light === 'r'));
+  assert.strictEqual(core.simCpaRows({ ...p, mix: [10, 10, 10] }), null);
+  // hoy igual al tope: una sola fila, con la marca de hoy
+  const igual = core.simCpaRows({ ...p, cpa: max.cpa, mix: [100, 0, 0], salesPerDay: 5 });
+  assert.strictEqual(igual.filter((r) => r.cpa === max.cpa).length, 1);
 });
 
 caso('Guardado rápido: quickCheck, quickAdd y quickPrice', () => {
